@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sandkasten — Mockup (Galvanische Zelle)</title>
+<style>
+  :root {
+    --terracotta: #B85042;
+    --terracotta-dark: #8A3B30;
+    --terracotta-light: #D8736A;
+    --sand: #E7E8D1;
+    --sand-dark: #D4D5BA;
+    --sage: #A7BEAE;
+    --sage-dark: #7E9A8C;
+    --cream: #F7F3EB;
+    --ink: #2F2622;
+    --ink-soft: #5A4A40;
+    --ink-fade: #8A7A70;
+    --white: #FFFFFF;
+    --shadow-card: 0 2px 8px rgba(47, 38, 34, 0.08);
+    --shadow-modal: 0 20px 50px rgba(47, 38, 34, 0.25);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--cream);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* === Top bar === */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--terracotta);
+    color: var(--white);
+    padding: 12px 22px;
+    border-bottom: 4px solid var(--terracotta-dark);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background 0.4s, border-color 0.4s;
+  }
+  body.teacher-view .topbar {
+    background: var(--sage-dark);
+    border-bottom-color: #5e7a6c;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .task-pill {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-family: var(--serif);
+    font-style: italic;
+  }
+  .student-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .teacher-eye {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sage);
+    color: var(--ink);
+    padding: 5px 11px;
+    border-radius: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .teacher-eye:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .teacher-eye .pulse {
+    width: 7px; height: 7px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+  .view-toggle {
+    background: rgba(0,0,0,0.18);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px 11px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .view-toggle:hover { background: rgba(0,0,0,0.3); }
+
+  /* === Sandbox frame === */
+  .sandbox {
+    margin: 18px;
+    padding: 22px 18px 18px;
+    border: 2.5px dashed var(--terracotta);
+    border-radius: 14px;
+    background: var(--cream);
+    position: relative;
+  }
+  .sandbox::before {
+    content: "Sandkasten — geschlossener Lernraum";
+    position: absolute;
+    top: -11px;
+    left: 24px;
+    background: var(--cream);
+    padding: 0 10px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 12px;
+    color: var(--terracotta);
+  }
+
+  /* === Main grid === */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: 1fr; }
+    .topbar { flex-wrap: wrap; gap: 10px; }
+    .task-pill { order: 3; flex-basis: 100%; text-align: center; }
+  }
+
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-header {
+    padding: 11px 14px;
+    background: var(--sand);
+    border-bottom: 1px solid var(--sand-dark);
+    font-family: var(--serif);
+    font-weight: bold;
+    font-size: 14px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-body { padding: 13px 14px; flex: 1; }
+
+  /* === KI panel === */
+  .persona {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    background: var(--cream);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .persona-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .persona-info { flex: 1; min-width: 0; }
+  .persona-name { font-family: var(--serif); font-weight: bold; font-size: 14px; color: var(--ink); }
+  .persona-role { font-size: 12px; color: var(--ink-fade); font-style: italic; }
+  .persona-lock {
+    font-size: 10px;
+    color: var(--terracotta);
+    background: rgba(184, 80, 66, 0.08);
+    padding: 3px 7px;
+    border-radius: 8px;
+    cursor: help;
+    white-space: nowrap;
+  }
+  .chat {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+  .msg { margin-bottom: 8px; animation: msgIn 0.3s ease-out; }
+  .msg:last-child { margin-bottom: 0; }
+  .msg .who {
+    font-weight: 600;
+    font-size: 10px;
+    color: var(--ink-fade);
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .msg.ai .who { color: var(--terracotta); }
+  .msg.student .who { color: var(--sage-dark); }
+  .msg p { color: var(--ink); }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .typing {
+    display: inline-flex; gap: 3px; padding: 3px 0;
+  }
+  .typing span {
+    width: 5px; height: 5px; background: var(--terracotta); border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+  .input-row { display: flex; gap: 6px; }
+  .input-row input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--sand-dark);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--white);
+  }
+  .input-row input:focus { outline: 2px solid var(--terracotta-light); outline-offset: -1px; }
+  .input-row button {
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .input-row button:hover { background: var(--terracotta-dark); }
+
+  /* === Workspace === */
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--ink-fade);
+  }
+  .progress-bar {
+    flex: 1; height: 6px; background: var(--sand);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terracotta), var(--terracotta-light));
+    width: 50%;
+    border-radius: 3px;
+    transition: width 0.6s ease-out;
+  }
+  .workspace-stage {
+    background: linear-gradient(180deg, var(--cream) 0%, #fffdf8 100%);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .workspace-stage svg {
+    width: 100%; height: auto; display: block;
+  }
+
+  /* SVG cell parts */
+  .right-beaker, .right-electrode, .voltmeter-text, .anode-marker, .cathode-marker, .salt-bridge-label {
+    transition: all 0.4s ease-out;
+  }
+  .placeholder-mode .right-beaker { stroke-dasharray: 4,3; }
+  .placeholder-mode .right-electrode { stroke: var(--terracotta); stroke-dasharray: 3,2; fill: white; }
+  .placeholder-mode .right-electrode-label { fill: var(--terracotta); }
+  .placeholder-mode .right-electrolyte-label, .placeholder-mode .right-electrolyte-fill {
+    display: none;
+  }
+  .complete-mode .right-beaker { stroke-dasharray: none; }
+  .complete-mode .right-electrode { stroke-dasharray: none; }
+
+  /* Electron animation */
+  .electron {
+    fill: var(--terracotta);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .complete-mode .electron {
+    opacity: 1;
+    animation: electronFlow 2.4s linear infinite;
+  }
+  @keyframes electronFlow {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+  /* Glow pulse on completion */
+  @keyframes completePulse {
+    0% { filter: drop-shadow(0 0 0px rgba(184,80,66,0)); }
+    50% { filter: drop-shadow(0 0 8px rgba(184,80,66,0.7)); }
+    100% { filter: drop-shadow(0 0 0px rgba(184,80,66,0)); }
+  }
+  .pulse-once { animation: completePulse 1.4s ease-out 1; }
+
+  .params {
+    background: var(--sand);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+  .params-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--sand-dark);
+  }
+  .params-row:last-child { border-bottom: none; }
+  .params-row .key { color: var(--ink-fade); font-weight: 600; }
+  .params-row .val { color: var(--ink); font-family: var(--serif); }
+  .params-row .val.unset { color: var(--terracotta); font-style: italic; cursor: pointer; text-decoration: underline dashed; }
+
+  /* === Tools === */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .tool {
+    background: var(--cream);
+    border: 1px solid var(--sand-dark);
+    border-radius: 8px;
+    padding: 9px 7px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .tool:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+  .tool.locked { opacity: 0.5; background: #efece6; }
+  .tool .tool-icon { font-size: 21px; line-height: 1; margin-bottom: 3px; display: block; }
+  .tool .tool-name { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+  .tool .lock-badge {
+    position: absolute; top: 4px; right: 5px; font-size: 9px;
+  }
+  .tool.unlock-anim { animation: unlockEffect 1.4s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes unlockEffect {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(184,80,66,0.5); }
+    25% { transform: scale(1.15); box-shadow: 0 0 0 12px rgba(184,80,66,0.0); opacity: 1; background: var(--sand); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(184,80,66,0); }
+  }
+  .tools-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-fade);
+    margin-bottom: 5px;
+    margin-top: 4px;
+  }
+  .tools-section-label.locked { color: var(--terracotta); }
+
+  /* === Reflection bar === */
+  .reflection-bar {
+    margin-top: 10px;
+    padding: 11px 12px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: var(--white);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    text-align: center;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .reflection-bar:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(126,154,140,0.3); }
+  .reflection-bar small {
+    display: block;
+    font-weight: 400;
+    font-size: 10.5px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+  .reflection-bar.ready {
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    animation: ready-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes ready-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184,80,66,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(184,80,66,0); }
+  }
+
+  /* === Bottom action bar === */
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding: 11px 14px;
+    background: var(--white);
+    border-radius: 10px;
+    border: 1px solid var(--sand-dark);
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .action-bar .legend { color: var(--ink-fade); font-style: italic; }
+  .submit-btn {
+    background: var(--sand-dark);
+    color: var(--ink-fade);
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: not-allowed;
+    font-family: var(--serif);
+    font-size: 13px;
+  }
+  .submit-btn.ready {
+    background: var(--terracotta);
+    color: white;
+    cursor: pointer;
+  }
+  .submit-btn.ready:hover { background: var(--terracotta-dark); }
+
+  /* === Modals === */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(47, 38, 34, 0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.18s ease-out;
+  }
+  .modal-backdrop.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--cream);
+    border-radius: 14px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--sand-dark);
+    animation: modalIn 0.22s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-header {
+    background: var(--terracotta);
+    color: var(--white);
+    padding: 14px 18px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+  }
+  .modal-header.sage { background: var(--sage-dark); }
+  .modal-header.dark { background: var(--ink); }
+  .modal-close {
+    background: none; border: none; color: var(--white);
+    font-size: 22px; cursor: pointer; line-height: 1; padding: 0; opacity: 0.8;
+  }
+  .modal-close:hover { opacity: 1; }
+  .modal-body { padding: 18px; font-size: 13.5px; color: var(--ink); }
+  .modal-body p { margin-bottom: 9px; }
+  .modal-body p:last-child { margin-bottom: 0; }
+  .modal-body strong { color: var(--terracotta); }
+  .modal-body ul { padding-left: 18px; margin: 6px 0; }
+  .modal-body li { margin-bottom: 4px; }
+  .modal-body textarea {
+    width: 100%; padding: 9px;
+    border: 1px solid var(--sand-dark);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--white);
+    margin-top: 6px;
+    min-height: 70px;
+    resize: vertical;
+  }
+  .modal-body textarea:focus { outline: 2px solid var(--terracotta-light); outline-offset: -1px; }
+  .modal-body label { font-weight: 600; font-size: 12px; color: var(--ink); display: block; margin-top: 9px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    padding: 9px 16px; border-radius: 6px; border: none;
+    font-weight: 600; cursor: pointer; font-size: 13px;
+    font-family: inherit; transition: background 0.15s;
+  }
+  .btn-primary { background: var(--terracotta); color: white; }
+  .btn-primary:hover { background: var(--terracotta-dark); }
+  .btn-primary:disabled { background: var(--sand-dark); color: var(--ink-fade); cursor: not-allowed; }
+  .btn-secondary { background: var(--sand); color: var(--ink); }
+  .btn-secondary:hover { background: var(--sand-dark); }
+  .info-callout {
+    background: var(--sand);
+    padding: 10px 12px;
+    border-left: 3px solid var(--terracotta);
+    border-radius: 4px;
+    margin: 9px 0;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* Kathode chooser */
+  .options-list { display: grid; gap: 8px; margin-top: 10px; }
+  .option-card {
+    border: 1.5px solid var(--sand-dark);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    background: var(--white);
+    transition: all 0.15s;
+  }
+  .option-card:hover { border-color: var(--terracotta); transform: translateX(2px); }
+  .option-card.selected { border-color: var(--terracotta); background: rgba(184,80,66,0.05); }
+  .option-card .opt-title { font-family: var(--serif); font-weight: bold; font-size: 14px; color: var(--ink); }
+  .option-card .opt-meta { font-size: 12px; color: var(--ink-fade); margin-top: 2px; }
+  .option-card .opt-desc { font-size: 11.5px; color: var(--ink-soft); margin-top: 4px; font-style: italic; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--ink);
+    color: var(--white);
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 200;
+    box-shadow: var(--shadow-modal);
+    transition: transform 0.4s cubic-bezier(.2,1.4,.4,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast .check { color: var(--sage); margin-right: 8px; }
+
+  /* === Feedback bubbles (above workspace SVG) === */
+  .feedback-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .feedback-bubble {
+    display: flex;
+    gap: 9px;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 9px 26px 9px 9px;
+    box-shadow: 0 3px 10px rgba(47,38,34,0.08), 0 1px 3px rgba(47,38,34,0.04);
+    font-size: 12px;
+    line-height: 1.4;
+    align-self: flex-end;
+    max-width: 92%;
+    border: 1.5px solid var(--terracotta);
+    position: relative;
+    animation: bubbleIn 0.4s cubic-bezier(.2,1.4,.4,1);
+  }
+  .feedback-bubble.feedback-teacher {
+    border-color: var(--sage-dark);
+    align-self: flex-start;
+  }
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .bubble-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--terracotta), var(--terracotta-dark));
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .feedback-teacher .bubble-avatar {
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: var(--white);
+  }
+  .bubble-body { flex: 1; min-width: 0; padding-top: 1px; }
+  .bubble-who {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--terracotta);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .feedback-teacher .bubble-who { color: var(--sage-dark); }
+  .bubble-time {
+    font-weight: 400;
+    font-size: 10px;
+    color: var(--ink-fade);
+    font-style: italic;
+  }
+  .bubble-text { color: var(--ink); font-size: 12px; }
+  .bubble-close {
+    position: absolute;
+    top: 4px; right: 5px;
+    width: 18px; height: 18px;
+    border: none; background: transparent;
+    cursor: pointer; padding: 0;
+    color: var(--ink-fade);
+    font-size: 14px;
+    border-radius: 50%;
+    line-height: 1;
+  }
+  .bubble-close:hover { background: var(--sand); color: var(--ink); }
+  /* Tail */
+  .feedback-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--white);
+    border-right: 1.5px solid var(--terracotta);
+    border-bottom: 1.5px solid var(--terracotta);
+    transform: rotate(45deg);
+  }
+  .feedback-bubble.feedback-ki::after { right: 30px; }
+  .feedback-bubble.feedback-teacher::after {
+    left: 30px;
+    border-right-color: var(--sage-dark);
+    border-bottom-color: var(--sage-dark);
+  }
+
+  /* === Reaktions-Animator stage === */
+  .modal.modal-wide { max-width: 660px; }
+  .animator-wrap {
+    background: linear-gradient(180deg, #fffdf8 0%, var(--cream) 100%);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 10px 0;
+  }
+  .animator-wrap svg { width: 100%; height: auto; display: block; }
+  .animator-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ink-fade);
+  }
+  .speed-pill {
+    background: var(--sand);
+    padding: 3px 9px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 11px;
+    border: 1px solid var(--sand-dark);
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+    margin: 10px 0;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .equations {
+    background: var(--sand);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  .equations .eq-label {
+    display: inline-block;
+    min-width: 70px;
+    color: var(--ink-fade);
+    font-style: italic;
+    font-size: 11.5px;
+  }
+  .equations .eq-line {
+    border-bottom: 1px dashed var(--sand-dark);
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+  }
+  .equations .eq-line.total {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-top: 4px;
+    font-weight: bold;
+    color: var(--terracotta);
+  }
+
+  /* Animator particle animations */
+  .anim-electron {
+    fill: var(--terracotta);
+    animation: animFlow var(--dur, 2s) linear infinite;
+  }
+  .anim-zn-ion {
+    fill: #E89A4A;
+    animation: animFlow var(--dur, 4s) linear infinite;
+    opacity: 0.85;
+  }
+  .anim-cu-ion {
+    fill: #4A8FE8;
+    animation: animFlow var(--dur, 4.2s) linear infinite;
+    opacity: 0.85;
+  }
+  .anim-k-ion {
+    fill: #7BB37D;
+    animation: animFlow var(--dur, 3.5s) linear infinite;
+    opacity: 0.9;
+  }
+  .anim-no3-ion {
+    fill: #8A7A70;
+    animation: animFlow var(--dur, 3.7s) linear infinite;
+    opacity: 0.85;
+  }
+  @keyframes animFlow {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+  .anim-deposit {
+    animation: depositGrow 6s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes depositGrow {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.12); }
+  }
+  .anim-paused .anim-electron,
+  .anim-paused .anim-zn-ion,
+  .anim-paused .anim-cu-ion,
+  .anim-paused .anim-k-ion,
+  .anim-paused .anim-no3-ion,
+  .anim-paused .anim-deposit { animation-play-state: paused; }
+  .anim-fast .anim-electron { animation-duration: 0.7s !important; }
+  .anim-fast .anim-zn-ion { animation-duration: 2.2s !important; }
+  .anim-fast .anim-cu-ion { animation-duration: 2.4s !important; }
+  .anim-fast .anim-k-ion { animation-duration: 1.8s !important; }
+  .anim-fast .anim-no3-ion { animation-duration: 1.9s !important; }
+  .anim-slow .anim-electron { animation-duration: 3.2s !important; }
+  .anim-slow .anim-zn-ion { animation-duration: 9s !important; }
+  .anim-slow .anim-cu-ion { animation-duration: 9.4s !important; }
+  .anim-slow .anim-k-ion { animation-duration: 7s !important; }
+  .anim-slow .anim-no3-ion { animation-duration: 7.4s !important; }
+
+  /* Footer note */
+  .mockup-note {
+    text-align: center;
+    padding: 8px 16px 14px;
+    font-size: 11px;
+    color: var(--ink-fade);
+    font-style: italic;
+  }
+
+  /* === Teacher view === */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 16px;
+  }
+  .student-card {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .student-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+  .student-card.highlighted { border-color: var(--terracotta); border-width: 2px; padding: 11px; }
+  .student-card .anim-tag {
+    position: absolute; top: -8px; right: 10px;
+    background: var(--terracotta); color: white;
+    font-size: 10px; padding: 2px 8px; border-radius: 8px;
+    font-weight: 700; letter-spacing: 0.5px;
+  }
+  .student-card .sc-name {
+    font-family: var(--serif); font-weight: bold; font-size: 14px; margin-bottom: 4px;
+  }
+  .student-card .sc-step {
+    font-size: 11px; color: var(--ink-fade); font-style: italic; margin-bottom: 8px;
+  }
+  .student-card .sc-meta {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 8px;
+    font-size: 11.5px; margin-top: 8px;
+  }
+  .student-card .sc-meta .k { color: var(--ink-fade); }
+  .student-card .sc-meta .v { color: var(--ink); font-weight: 600; }
+  .student-card .sc-progress {
+    height: 5px; background: var(--sand); border-radius: 3px; overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .student-card .sc-progress > div {
+    height: 100%; background: var(--terracotta); border-radius: 3px;
+  }
+  .student-card .sc-tools {
+    display: flex; gap: 3px; margin-top: 6px;
+  }
+  .student-card .sc-tool {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--sand); display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .student-card .sc-tool.unlocked { background: var(--terracotta); color: white; }
+  .student-card .sc-tool.locked { opacity: 0.4; }
+  .boost-btn {
+    margin-top: 9px;
+    width: 100%;
+    background: var(--sage);
+    color: var(--ink);
+    border: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+  }
+  .boost-btn:hover { background: var(--sage-dark); color: white; }
+  .boost-btn.given { background: var(--sand); color: var(--ink-fade); cursor: default; }
+
+  .teacher-summary {
+    margin: 16px 16px 0;
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .summary-stat .num {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--terracotta);
+    line-height: 1;
+  }
+  .summary-stat .label {
+    font-size: 11px; color: var(--ink-fade);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-top: 4px; font-weight: 600;
+  }
+
+  .reflections-feed {
+    margin: 16px;
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .reflections-feed h3 {
+    background: var(--sand);
+    padding: 10px 14px;
+    font-family: var(--serif);
+    font-size: 14px;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .reflection-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--sand-dark);
+    font-size: 12.5px;
+  }
+  .reflection-item:last-child { border-bottom: none; }
+  .reflection-item .ri-name { font-weight: 700; color: var(--terracotta); margin-right: 6px; }
+  .reflection-item .ri-time { color: var(--ink-fade); font-size: 11px; }
+  .reflection-item .ri-quote { font-style: italic; color: var(--ink-soft); margin-top: 3px; }
+</style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">Sandkasten</div>
+    <div class="task-pill" id="task-pill">Aufgabe: Galvanische Zelle bauen</div>
+    <div class="student-info">
+      <span id="user-context">Anna M. · 11b · Chemie</span>
+      <span class="teacher-eye" id="teacher-eye" onclick="openModal('teacher')">
+        <span class="pulse"></span>
+        <span id="teacher-eye-label">Frau K. sieht deinen Stand</span>
+      </span>
+      <button class="view-toggle" onclick="toggleView()" id="view-toggle">
+        Lehrkraft-Sicht ansehen →
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ -->
+  <!-- SCHÜLER:INNEN-SICHT -->
+  <!-- ============================ -->
+  <main class="view active" id="view-student">
+    <div class="sandbox">
+
+      <div class="grid">
+
+        <!-- LEFT: KI Persona Panel -->
+        <section class="panel">
+          <div class="panel-header">
+            KI-Assistent
+            <span style="font-size: 10px; font-weight: normal; color: var(--ink-fade);">Modus 02 / 05</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="persona">
+              <div class="persona-avatar">F</div>
+              <div class="persona-info">
+                <div class="persona-name">Frau Frage</div>
+                <div class="persona-role">die Sokratikerin</div>
+              </div>
+              <span class="persona-lock" onclick="openModal('persona')" title="Persona für diese Phase festgelegt">
+                gesperrt
+              </span>
+            </div>
+
+            <div class="chat" id="chat">
+              <div class="msg ai">
+                <div class="who">Frau Frage</div>
+                <p>Was glaubst du — woher kommt die Spannung in einer galvanischen Zelle?</p>
+              </div>
+              <div class="msg student">
+                <div class="who">du</div>
+                <p>Aus dem Unterschied zwischen den beiden Metallen?</p>
+              </div>
+              <div class="msg ai">
+                <div class="who">Frau Frage</div>
+                <p>Wärmer. Was machen die Elektronen dabei eigentlich, wenn sie sich „unterschiedlich gern“ in einem Metall aufhalten?</p>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <input type="text" id="chat-input" placeholder="Deine Antwort …"
+                     onkeydown="if(event.key==='Enter')sendChat()" />
+              <button onclick="sendChat()">↵</button>
+            </div>
+
+            <p style="font-size: 11px; color: var(--ink-fade); margin-top: 9px; font-style: italic;">
+              Diese Persona stellt nur Fragen. Sie gibt keine fertigen Antworten.
+            </p>
+
+          </div>
+        </section>
+
+        <!-- CENTER: Workspace -->
+        <section class="panel">
+          <div class="panel-header">
+            Mein Lernprodukt
+            <span style="font-size: 11px; font-weight: normal; color: var(--ink-fade); font-style: italic;" id="step-label">
+              Schritt 2 von 4
+            </span>
+          </div>
+          <div class="panel-body">
+
+            <div class="progress">
+              <span id="progress-label">Elektroden gewählt</span>
+              <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+              <span id="progress-pct">50 %</span>
+            </div>
+
+            <div class="workspace-stage">
+
+              <!-- Feedback bubbles overlay -->
+              <div class="feedback-stack" id="feedback-stack">
+                <div class="feedback-bubble feedback-ki" id="bubble-ki">
+                  <div class="bubble-avatar">F</div>
+                  <div class="bubble-body">
+                    <div class="bubble-who">Frau Frage <span class="bubble-time">KI · vor 1 min</span></div>
+                    <div class="bubble-text" id="bubble-ki-text">Du hast Zink als Anode gesetzt. Was glaubst du — würde sich an deiner Wahl etwas ändern, wenn du statt Zink ein noch unedleres Metall nähmst?</div>
+                  </div>
+                  <button class="bubble-close" onclick="dismissBubble('ki')" title="Schließen">×</button>
+                </div>
+                <div class="feedback-bubble feedback-teacher" id="bubble-teacher">
+                  <div class="bubble-avatar">K</div>
+                  <div class="bubble-body">
+                    <div class="bubble-who">Frau K. <span class="bubble-time">Lehrkraft · vor 9 min</span></div>
+                    <div class="bubble-text" id="bubble-teacher-text">Anna, gute Begründung in deiner Vorab-Reflexion! Schau dir auf jeden Fall den Reaktions-Animator an, sobald deine Zelle vollständig ist — das hilft beim nächsten Reflexionsschritt.</div>
+                  </div>
+                  <button class="bubble-close" onclick="dismissBubble('teacher')" title="Schließen">×</button>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" id="cell-svg" class="placeholder-mode">
+                <!-- Voltmeter -->
+                <circle cx="200" cy="35" r="22" fill="#fff" stroke="#5A4A40" stroke-width="1.5"/>
+                <text x="200" y="40" text-anchor="middle" font-family="Georgia" font-size="12" fill="#2F2622">V</text>
+                <text x="200" y="14" text-anchor="middle" font-family="Georgia" font-size="10" fill="#8A7A70" font-style="italic" id="voltmeter-text">? V</text>
+
+                <!-- Wires -->
+                <line x1="178" y1="35" x2="100" y2="35" stroke="#5A4A40" stroke-width="2"/>
+                <line x1="100" y1="35" x2="100" y2="100" stroke="#5A4A40" stroke-width="2"/>
+                <line x1="222" y1="35" x2="300" y2="35" stroke="#5A4A40" stroke-width="2"/>
+                <line x1="300" y1="35" x2="300" y2="100" stroke="#5A4A40" stroke-width="2"/>
+
+                <!-- Static labels -->
+                <text x="140" y="28" font-size="10" fill="#B85042">e⁻ →</text>
+                <text x="240" y="28" font-size="10" fill="#B85042">→ e⁻</text>
+
+                <!-- Animated electrons (visible only when complete) -->
+                <circle class="electron" r="3.2" style="offset-path: path('M 100 100 L 100 35 L 178 35'); offset-rotate: 0deg;"/>
+                <circle class="electron" r="3.2" style="offset-path: path('M 100 100 L 100 35 L 178 35'); offset-rotate: 0deg; animation-delay: 0.8s;"/>
+                <circle class="electron" r="3.2" style="offset-path: path('M 222 35 L 300 35 L 300 100'); offset-rotate: 0deg; animation-delay: 0.4s;"/>
+                <circle class="electron" r="3.2" style="offset-path: path('M 222 35 L 300 35 L 300 100'); offset-rotate: 0deg; animation-delay: 1.6s;"/>
+
+                <!-- Left beaker (Anode, Zn) -->
+                <path d="M 60 100 L 60 180 Q 60 195 75 195 L 145 195 Q 160 195 160 180 L 160 100 Z"
+                      fill="#E7E8D1" stroke="#5A4A40" stroke-width="1.5"/>
+                <line x1="63" y1="115" x2="157" y2="115" stroke="#A7BEAE" stroke-width="1" stroke-dasharray="3,2" opacity="0.7"/>
+                <rect x="95" y="100" width="10" height="80" fill="#999" stroke="#5A4A40" stroke-width="1"/>
+                <text x="100" y="217" text-anchor="middle" font-family="Georgia" font-size="11" fill="#2F2622" font-weight="bold">Zn</text>
+                <text x="110" y="158" font-family="Georgia" font-size="9" fill="#5A4A40" font-style="italic">ZnSO₄</text>
+
+                <!-- Right beaker (Kathode) -->
+                <path class="right-beaker" d="M 240 100 L 240 180 Q 240 195 255 195 L 325 195 Q 340 195 340 180 L 340 100 Z"
+                      fill="#F5F3E8" stroke="#5A4A40" stroke-width="1.5"/>
+                <line class="right-electrolyte-fill" x1="243" y1="115" x2="337" y2="115" stroke="#A7BEAE" stroke-width="1" stroke-dasharray="3,2" opacity="0.7"/>
+                <rect class="right-electrode" x="295" y="100" width="10" height="80" fill="#fff" stroke="#B85042" stroke-width="1.5"/>
+                <text class="right-electrode-label" x="300" y="217" text-anchor="middle" font-family="Georgia" font-size="11" font-weight="bold" fill="#B85042" id="right-electrode-label">?</text>
+                <text class="right-electrolyte-label" x="248" y="158" font-family="Georgia" font-size="9" fill="#5A4A40" font-style="italic" id="right-electrolyte-label"></text>
+
+                <!-- "Lösung wählen" hint button -->
+                <g id="choose-hint" onclick="openModal('kathode')" style="cursor:pointer;">
+                  <rect x="248" y="135" width="84" height="22" rx="10" fill="#B85042"/>
+                  <text x="290" y="150" text-anchor="middle" font-family="Georgia" font-size="10" font-weight="bold" fill="#fff">Kathode wählen ↓</text>
+                </g>
+
+                <!-- Salt bridge -->
+                <path d="M 130 100 Q 130 70 200 70 Q 270 70 270 100"
+                      fill="none" stroke="#A7BEAE" stroke-width="6" stroke-linecap="round"/>
+                <text x="200" y="64" text-anchor="middle" font-family="Georgia" font-size="9" fill="#7E9A8C" font-style="italic">Salzbrücke (KNO₃)</text>
+              </svg>
+            </div>
+
+            <div class="params">
+              <div class="params-row"><span class="key">Anode</span><span class="val">Zn / ZnSO₄ (1 mol/L)</span></div>
+              <div class="params-row"><span class="key">Kathode</span><span class="val unset" id="param-kathode" onclick="openModal('kathode')">noch nicht gewählt</span></div>
+              <div class="params-row"><span class="key">Salzbrücke</span><span class="val">KNO₃</span></div>
+              <div class="params-row"><span class="key">EMK (Standard)</span><span class="val unset" id="param-emk">— wird berechnet</span></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- RIGHT: Tools + Reflection -->
+        <section class="panel">
+          <div class="panel-header">
+            Werkzeugkasten
+            <span style="font-size: 11px; font-weight: normal; color: var(--ink-fade);" id="tools-count">3 / 7 frei</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="tools-section-label">Freigeschaltet</div>
+            <div class="tools-grid" id="unlocked-tools">
+              <div class="tool" onclick="openModal('tool-skizze')">
+                <span class="tool-icon">✏️</span>
+                <span class="tool-name">Skizzen-Pad</span>
+              </div>
+              <div class="tool" onclick="openModal('tool-anim')">
+                <span class="tool-icon">⚛️</span>
+                <span class="tool-name">Reaktions-Animator</span>
+              </div>
+              <div class="tool" onclick="openModal('tool-data')">
+                <span class="tool-icon">📊</span>
+                <span class="tool-name">Datentabelle</span>
+              </div>
+            </div>
+
+            <div class="tools-section-label locked">Gesperrt</div>
+            <div class="tools-grid" id="locked-tools">
+              <div class="tool locked" id="tool-mentor" onclick="openModal('tool-mentor')">
+                <span class="lock-badge">🔒</span>
+                <span class="tool-icon">💬</span>
+                <span class="tool-name">Mentor-Modus</span>
+              </div>
+              <div class="tool locked" onclick="openModal('tool-3d')">
+                <span class="lock-badge">🔒</span>
+                <span class="tool-icon">🧊</span>
+                <span class="tool-name">3D-Modell</span>
+              </div>
+              <div class="tool locked" onclick="openModal('tool-code')">
+                <span class="lock-badge">🔒</span>
+                <span class="tool-icon">⌨️</span>
+                <span class="tool-name">Code-Generator</span>
+              </div>
+              <div class="tool locked" onclick="openModal('tool-critic')">
+                <span class="lock-badge">🔒</span>
+                <span class="tool-icon">🔍</span>
+                <span class="tool-name">Kritiker-Modus</span>
+              </div>
+            </div>
+
+            <div class="reflection-bar" id="reflection-bar" onclick="openReflection()">
+              <span id="refl-text">Reflexion in 2 Aktionen</span>
+              <small id="refl-sub">Schalte ein neues Werkzeug frei.</small>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      <div class="action-bar">
+        <span class="legend">Erstellt &amp; abgegeben innerhalb des Sandkastens — kein Download.</span>
+        <button class="submit-btn" id="submit-btn">Abgeben — noch nicht freigegeben</button>
+      </div>
+
+    </div>
+    <p class="mockup-note">Mockup · Konzept-Skizze · Mai 2026 · Klickbar — wähle eine Kathode, schreibe ins Chat-Feld, schalte ein Werkzeug frei.</p>
+  </main>
+
+  <!-- ============================ -->
+  <!-- LEHRKRAFT-SICHT -->
+  <!-- ============================ -->
+  <main class="view" id="view-teacher">
+    <div class="teacher-summary">
+      <div class="summary-stat">
+        <div class="num">12</div>
+        <div class="label">Lerngruppe 11b</div>
+      </div>
+      <div class="summary-stat">
+        <div class="num">9</div>
+        <div class="label">aktiv im Sandkasten</div>
+      </div>
+      <div class="summary-stat">
+        <div class="num">14</div>
+        <div class="label">Reflexionen heute</div>
+      </div>
+      <div class="summary-stat">
+        <div class="num">3</div>
+        <div class="label">Boosts vergeben</div>
+      </div>
+    </div>
+
+    <div class="class-grid" id="class-grid">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="reflections-feed">
+      <h3>Letzte Reflexionen aus deiner Klasse</h3>
+      <div class="reflection-item">
+        <span class="ri-name">Anna M.</span>
+        <span class="ri-time">vor 2 min</span>
+        <div class="ri-quote">„Mich hat verwirrt, dass die Elektronen vom unedleren Metall wegwollen — ich dachte erst, edler heißt energiereicher."</div>
+      </div>
+      <div class="reflection-item">
+        <span class="ri-name">Jonas K.</span>
+        <span class="ri-time">vor 8 min</span>
+        <div class="ri-quote">„Ich habe Skizzen-Pad noch nie genutzt. Brauche ich wirklich eine Zeichnung, wenn ich es verbal erklären kann?"</div>
+      </div>
+      <div class="reflection-item">
+        <span class="ri-name">Mira S.</span>
+        <span class="ri-time">vor 15 min</span>
+        <div class="ri-quote">„Frau Frage hat mich gefragt, ob ich das auch zeichnen könnte — ich konnte nicht. Da habe ich gemerkt, dass ich es noch nicht verstanden habe."</div>
+      </div>
+      <div class="reflection-item">
+        <span class="ri-name">Tom R.</span>
+        <span class="ri-time">vor 22 min</span>
+        <div class="ri-quote">„Der zugeloste 3D-Modus war erst nervig, dann hat er mir gezeigt, wie unsymmetrisch der Aufbau eigentlich ist."</div>
+      </div>
+    </div>
+    <p class="mockup-note">Lehrkraft-Sicht · klick auf eine Schüler:in für Detail · „Boost geben" simuliert eine Werkzeug-Freischaltung</p>
+  </main>
+
+  <!-- ===== Modals ===== -->
+
+  <!-- Persona info -->
+  <div class="modal-backdrop" id="modal-persona" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Persona gesperrt — warum?
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body">
+        <p>In dieser Phase deiner Aufgabe ist „<strong>Frau Frage</strong>" deine KI-Persona. Sie stellt dir Fragen statt Antworten zu liefern — das hilft dir, die Spannungsentstehung wirklich zu verstehen.</p>
+        <div class="info-callout">„Andere Werkzeuge — nicht bessere." Wenn du den <strong>Mentor-Modus</strong> freischaltest, bekommst du eine andere Beziehung zur KI — nicht zwingend leichtere Antworten.</div>
+        <p>Schalte den Mentor-Modus über die nächste Reflexion frei.</p>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Verstanden</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher info -->
+  <div class="modal-backdrop" id="modal-teacher" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header sage">Was sieht deine Lehrkraft?
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Frau K. sieht zu jedem Zeitpunkt:</p>
+        <ul>
+          <li>deinen aktuellen <strong>Stand des Lernprodukts</strong></li>
+          <li>welche <strong>Werkzeuge</strong> du freigeschaltet hast</li>
+          <li>deine <strong>Reflexionseinträge</strong></li>
+          <li>nicht den Wortlaut deines KI-Chats — aber, mit welcher Persona du arbeitest</li>
+        </ul>
+        <div class="info-callout">Bewertet wird der Weg — nicht nur das Ergebnis. Verbindlichkeit entsteht hier durch Sichtbarkeit, nicht durch Verbote.</div>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kathode chooser -->
+  <div class="modal-backdrop" id="modal-kathode" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Kathode wählen
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-style:italic; color: var(--ink-soft); margin-bottom: 4px;">
+          Welches Metall + Elektrolyt soll deine Kathode bilden? Die EMK wird automatisch aus den Standard-Elektrodenpotenzialen berechnet.
+        </p>
+        <div class="options-list" id="kathode-options"></div>
+        <div class="modal-actions" style="margin-top: 14px;">
+          <button class="btn btn-primary" id="kathode-confirm" disabled onclick="confirmKathode()">Übernehmen</button>
+          <button class="btn btn-secondary" onclick="closeAll()">Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reflection -->
+  <div class="modal-backdrop" id="modal-reflection" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header dark">Reflexionsmoment
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body" id="reflection-body">
+        <!-- Filled by JS depending on state -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Tool detail modals -->
+  <div class="modal-backdrop" id="modal-tool-mentor" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header" id="tool-mentor-header">Mentor-Modus — gesperrt
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body" id="tool-mentor-body">
+        <p>Im <strong>Mentor-Modus</strong> antwortet die KI ausführlicher und bietet Hinweise und Beispiele an — eine andere Beziehung als zu Frau Frage.</p>
+        <p><strong>Freischaltbedingung:</strong></p>
+        <ul>
+          <li>nächsten Reflexionsmoment abschließen</li>
+          <li>eine zugeloste Aufgabe mit Frau Frage lösen</li>
+        </ul>
+        <div class="info-callout">Damit du nicht einfach zur einfachsten KI wechselst, ist der Mentor-Modus an Reflexion und einen kleinen Zufalls-Test gebunden.</div>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-tool-skizze" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Skizzen-Pad <button class="modal-close" onclick="closeAll()">×</button></div>
+      <div class="modal-body">
+        <p>Zeichne deine Vorstellung des Versuchsaufbaus — bevor du die KI fragst.</p>
+        <p>Der Wechsel von Sprache zu Skizze ist oft der wichtigste Lernschritt.</p>
+        <div class="modal-actions"><button class="btn btn-primary" onclick="closeAll()">Öffnen (Demo)</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-tool-anim" onclick="if(event.target===this)closeAll()">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        Reaktions-Animator · Galvanische Zelle
+        <button class="modal-close" onclick="closeAll()">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-style:italic; color: var(--ink-soft); margin-bottom: 4px;">
+          Sichtbar: die Teilchen-Bewegung, die sonst nur in Sprache stattfindet.
+          <span id="animator-context"></span>
+        </p>
+
+        <div class="animator-wrap" id="animator-wrap">
+          <svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Voltmeter -->
+            <circle cx="200" cy="35" r="22" fill="#fff" stroke="#5A4A40" stroke-width="1.5"/>
+            <text x="200" y="40" text-anchor="middle" font-family="Georgia" font-size="12" fill="#2F2622">V</text>
+            <text x="200" y="14" text-anchor="middle" font-family="Georgia" font-size="11" fill="#B85042" font-style="italic" font-weight="bold" id="animator-voltmeter">+1.10 V</text>
+
+            <!-- Wires -->
+            <line x1="178" y1="35" x2="100" y2="35" stroke="#5A4A40" stroke-width="2"/>
+            <line x1="100" y1="35" x2="100" y2="100" stroke="#5A4A40" stroke-width="2"/>
+            <line x1="222" y1="35" x2="300" y2="35" stroke="#5A4A40" stroke-width="2"/>
+            <line x1="300" y1="35" x2="300" y2="100" stroke="#5A4A40" stroke-width="2"/>
+
+            <!-- Pole labels -->
+            <text x="100" y="95" text-anchor="middle" font-family="Georgia" font-size="9" fill="#B85042" font-weight="bold">Anode (−)</text>
+            <text x="300" y="95" text-anchor="middle" font-family="Georgia" font-size="9" fill="#B85042" font-weight="bold">Kathode (+)</text>
+
+            <!-- Left beaker (Anode, Zn) -->
+            <path d="M 60 100 L 60 195 Q 60 210 75 210 L 145 210 Q 160 210 160 195 L 160 100 Z"
+                  fill="#E7E8D1" stroke="#5A4A40" stroke-width="1.5"/>
+            <line x1="63" y1="115" x2="157" y2="115" stroke="#A7BEAE" stroke-width="1" stroke-dasharray="3,2" opacity="0.7"/>
+            <rect x="95" y="100" width="10" height="95" fill="#999" stroke="#5A4A40" stroke-width="1"/>
+            <text x="100" y="232" text-anchor="middle" font-family="Georgia" font-size="11" fill="#2F2622" font-weight="bold">Zn</text>
+            <text x="65" y="108" font-family="Georgia" font-size="9" fill="#5A4A40" font-style="italic">ZnSO₄</text>
+
+            <!-- Right beaker (Kathode) -->
+            <path d="M 240 100 L 240 195 Q 240 210 255 210 L 325 210 Q 340 210 340 195 L 340 100 Z"
+                  fill="#E7E8D1" stroke="#5A4A40" stroke-width="1.5"/>
+            <line x1="243" y1="115" x2="337" y2="115" stroke="#A7BEAE" stroke-width="1" stroke-dasharray="3,2" opacity="0.7"/>
+            <rect x="295" y="100" width="10" height="95" fill="#B87333" stroke="#5A4A40" stroke-width="1" id="animator-cathode" class="anim-deposit"/>
+            <text x="300" y="232" text-anchor="middle" font-family="Georgia" font-size="11" fill="#2F2622" font-weight="bold" id="animator-cathode-label">Cu</text>
+            <text x="246" y="108" font-family="Georgia" font-size="9" fill="#5A4A40" font-style="italic" id="animator-electrolyte">CuSO₄</text>
+
+            <!-- Salt bridge -->
+            <path d="M 130 100 Q 130 70 200 70 Q 270 70 270 100" fill="none" stroke="#A7BEAE" stroke-width="6" stroke-linecap="round"/>
+            <text x="200" y="63" text-anchor="middle" font-family="Georgia" font-size="9" fill="#7E9A8C" font-style="italic">Salzbrücke (KNO₃)</text>
+
+            <!-- Animated electrons -->
+            <circle class="anim-electron" r="3" style="offset-path: path('M 100 100 L 100 35 L 178 35'); --dur: 1.6s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 100 100 L 100 35 L 178 35'); --dur: 1.6s; animation-delay: 0.4s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 100 100 L 100 35 L 178 35'); --dur: 1.6s; animation-delay: 0.8s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 100 100 L 100 35 L 178 35'); --dur: 1.6s; animation-delay: 1.2s;"/>
+
+            <circle class="anim-electron" r="3" style="offset-path: path('M 222 35 L 300 35 L 300 100'); --dur: 1.6s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 222 35 L 300 35 L 300 100'); --dur: 1.6s; animation-delay: 0.4s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 222 35 L 300 35 L 300 100'); --dur: 1.6s; animation-delay: 0.8s;"/>
+            <circle class="anim-electron" r="3" style="offset-path: path('M 222 35 L 300 35 L 300 100'); --dur: 1.6s; animation-delay: 1.2s;"/>
+
+            <!-- Zn²⁺ ions (Zn electrode → solution) -->
+            <circle class="anim-zn-ion" r="4" style="offset-path: path('M 105 135 Q 120 150 135 175'); --dur: 5s;"/>
+            <circle class="anim-zn-ion" r="4" style="offset-path: path('M 105 160 Q 115 175 130 190'); --dur: 5.5s; animation-delay: 1.5s;"/>
+            <circle class="anim-zn-ion" r="4" style="offset-path: path('M 105 180 Q 118 188 138 192'); --dur: 4.8s; animation-delay: 0.8s;"/>
+
+            <!-- Cathode ions (right beaker, solution → cathode) -->
+            <circle class="anim-cu-ion" r="4" style="offset-path: path('M 265 188 L 285 160 L 297 138'); --dur: 5s;"/>
+            <circle class="anim-cu-ion" r="4" style="offset-path: path('M 275 195 L 285 175 L 295 155'); --dur: 5.5s; animation-delay: 1.2s;"/>
+            <circle class="anim-cu-ion" r="4" style="offset-path: path('M 285 180 L 292 170 L 297 158'); --dur: 5.2s; animation-delay: 0.6s;"/>
+
+            <!-- K⁺ ions (salt bridge → right) -->
+            <circle class="anim-k-ion" r="3.5" style="offset-path: path('M 135 96 Q 200 74 268 96'); --dur: 4s;"/>
+            <circle class="anim-k-ion" r="3.5" style="offset-path: path('M 135 96 Q 200 74 268 96'); --dur: 4s; animation-delay: 1.6s;"/>
+            <circle class="anim-k-ion" r="3.5" style="offset-path: path('M 135 96 Q 200 74 268 96'); --dur: 4s; animation-delay: 2.7s;"/>
+
+            <!-- NO₃⁻ ions (salt bridge → left) -->
+            <circle class="anim-no3-ion" r="3.5" style="offset-path: path('M 268 96 Q 200 78 135 96'); --dur: 4.2s; animation-delay: 0.5s;"/>
+            <circle class="anim-no3-ion" r="3.5" style="offset-path: path('M 268 96 Q 200 78 135 96'); --dur: 4.2s; animation-delay: 2.2s;"/>
+          </svg>
+          <div class="animator-controls">
+            <span>Tipp: Wenn du dir die Bewegung im Salzbrücken-Inneren ansiehst, verstehst du, warum die Brücke überhaupt nötig ist.</span>
+            <span class="speed-pill" onclick="toggleSpeed()" id="speed-pill">1× normal</span>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background: #B85042"></div>Elektron · durch den Draht</div>
+          <div class="legend-item"><div class="legend-dot" style="background: #E89A4A"></div>Zn²⁺ · geht in Lösung</div>
+          <div class="legend-item"><div class="legend-dot" style="background: #4A8FE8"></div><span id="legend-cathode-ion">Cu²⁺ · wird abgeschieden</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background: #7BB37D"></div>K⁺ · Salzbrücke →</div>
+          <div class="legend-item"><div class="legend-dot" style="background: #8A7A70"></div>NO₃⁻ · Salzbrücke ←</div>
+        </div>
+
+        <div class="equations">
+          <div class="eq-line"><span class="eq-label">Anode:</span> Zn → Zn²⁺ + 2 e⁻</div>
+          <div class="eq-line"><span class="eq-label">Kathode:</span> <span id="eq-cathode">Cu²⁺ + 2 e⁻ → Cu</span></div>
+          <div class="eq-line total"><span class="eq-label">Gesamt:</span> <span id="eq-total">Zn + Cu²⁺ → Zn²⁺ + Cu</span></div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="closeAll()">Schließen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-tool-data" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Datentabelle <button class="modal-close" onclick="closeAll()">×</button></div>
+      <div class="modal-body">
+        <p>Standard-Elektrodenpotenziale, Konzentrationen, EMK-Berechnung.</p>
+        <div class="modal-actions"><button class="btn btn-primary" onclick="closeAll()">Öffnen (Demo)</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-tool-3d" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">3D-Modell — gesperrt <button class="modal-close" onclick="closeAll()">×</button></div>
+      <div class="modal-body">
+        <p>Drehe und untersuche dein Versuchsaufbau in 3D — ein Wechsel der Repräsentationsebene.</p>
+        <p><strong>Freischaltbedingung:</strong> nach Reflexion 3.</p>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-tool-code" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Code-Generator — gesperrt <button class="modal-close" onclick="closeAll()">×</button></div>
+      <div class="modal-body">
+        <p>Erzeuge eine kleine interaktive Web-Simulation deiner Zelle.</p>
+        <p><strong>Freischaltbedingung:</strong> Skizzen-Pad mindestens einmal genutzt &amp; Reflexion 3 abgeschlossen.</p>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-tool-critic" onclick="if(event.target===this)closeAll()">
+    <div class="modal">
+      <div class="modal-header">Kritiker-Modus — gesperrt <button class="modal-close" onclick="closeAll()">×</button></div>
+      <div class="modal-body">
+        <p>Eine Persona, die deine Arbeit kritisch hinterfragt — gut für die letzte Iteration.</p>
+        <p><strong>Freischaltbedingung:</strong> nach Schritt 3 oder Lehrkraft-Boost.</p>
+        <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"><span class="check">✔</span><span id="toast-text"></span></div>
+
+<script>
+/* ============================================ */
+/* STATE                                        */
+/* ============================================ */
+const state = {
+  kathode: null,           // chosen kathode object
+  pendingKathode: null,    // selected in modal but not yet confirmed
+  step: 2,
+  actionsUntilReflection: 2,
+  mentorUnlocked: false,
+  reflectionDone: false,
+  view: 'student',
+  boosts: {},
+};
+
+const KATHODE_OPTIONS = [
+  { id: 'cu', metal: 'Cu', solution: 'CuSO₄', label: 'Kupfer', meta: 'E° = +0.34 V', emf: '+1.10',
+    desc: 'Standard im Unterricht — gut sichtbare Reaktion.',
+    ion: 'Cu²⁺', eqCathode: 'Cu²⁺ + 2 e⁻ → Cu', eqTotal: 'Zn + Cu²⁺ → Zn²⁺ + Cu',
+    color: '#B87333' },
+  { id: 'ag', metal: 'Ag', solution: 'AgNO₃', label: 'Silber', meta: 'E° = +0.80 V', emf: '+1.56',
+    desc: 'Edler — höhere EMK. Lösung muss vorsichtig behandelt werden.',
+    ion: 'Ag⁺', eqCathode: '2 Ag⁺ + 2 e⁻ → 2 Ag', eqTotal: 'Zn + 2 Ag⁺ → Zn²⁺ + 2 Ag',
+    color: '#C0C0C0' },
+  { id: 'pb', metal: 'Pb', solution: 'Pb(NO₃)₂', label: 'Blei', meta: 'E° = −0.13 V', emf: '+0.63',
+    desc: 'Niedrigere EMK — interessant für Vergleich.',
+    ion: 'Pb²⁺', eqCathode: 'Pb²⁺ + 2 e⁻ → Pb', eqTotal: 'Zn + Pb²⁺ → Zn²⁺ + Pb',
+    color: '#7A7A82' },
+  { id: 'fe', metal: 'Fe', solution: 'FeSO₄', label: 'Eisen', meta: 'E° = −0.44 V', emf: '+0.32',
+    desc: 'Sehr nahe an Zink — kleine Spannung, gute Diskussionsgrundlage.',
+    ion: 'Fe²⁺', eqCathode: 'Fe²⁺ + 2 e⁻ → Fe', eqTotal: 'Zn + Fe²⁺ → Zn²⁺ + Fe',
+    color: '#9B8F7A' },
+];
+
+const KI_FEEDBACK = {
+  initial: 'Du hast Zink als Anode gesetzt. Was glaubst du — würde sich an deiner Wahl etwas ändern, wenn du statt Zink ein noch unedleres Metall nähmst?',
+  afterCu: 'Spannend, dass du Kupfer gewählt hast. Womit hättest du denn gerechnet, wenn du stattdessen Silber genommen hättest — wäre die Spannung größer oder kleiner geworden, und warum?',
+  afterAg: 'Silber — gewagt! Die EMK ist deutlich höher als bei Kupfer. Kannst du in eigenen Worten erklären, warum gerade Silber edler ist als Kupfer?',
+  afterPb: 'Blei ist eine ungewöhnliche Wahl in dieser Reihe. Was hat dich daran gereizt — und was glaubst du, wie sich die geringere Spannung auf die sichtbare Reaktion auswirkt?',
+  afterFe: 'Eisen mit Zink — das ergibt eine sehr kleine Spannung. Was lässt sich dadurch eigentlich besonders gut beobachten, was bei einer großen Spannung schwerer fällt?',
+};
+const TEACHER_FEEDBACK = {
+  initial: 'Anna, gute Begründung in deiner Vorab-Reflexion! Schau dir auf jeden Fall den Reaktions-Animator an, sobald deine Zelle vollständig ist — das hilft beim nächsten Reflexionsschritt.',
+  afterChoice: 'Schöne Wahl — schau dir jetzt unbedingt den Reaktions-Animator an, da siehst du die Salzbrücke „in Aktion". Wenn dir das gut gelingt, schalte ich dir den Kritiker-Modus als Boost frei.',
+};
+
+/* ============================================ */
+/* MODAL HELPERS                                */
+/* ============================================ */
+function openModal(name) {
+  closeAll();
+  if (name === 'kathode') buildKathodeOptions();
+  if (name === 'tool-mentor') updateMentorModal();
+  if (name === 'tool-anim') configureAnimator();
+  const m = document.getElementById('modal-' + name);
+  if (m) m.classList.add('active');
+}
+
+/* === Feedback bubbles === */
+function dismissBubble(which) {
+  const id = which === 'ki' ? 'bubble-ki' : 'bubble-teacher';
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+function updateBubbles() {
+  // Update KI feedback based on chosen kathode
+  const kiText = document.getElementById('bubble-ki-text');
+  const teacherText = document.getElementById('bubble-teacher-text');
+  if (state.kathode && kiText) {
+    kiText.textContent = KI_FEEDBACK['after' + state.kathode.metal] || KI_FEEDBACK.initial;
+  }
+  if (state.kathode && teacherText) {
+    teacherText.textContent = TEACHER_FEEDBACK.afterChoice;
+    // Update timestamp to "vor 1 min"
+    const ts = document.querySelector('#bubble-teacher .bubble-time');
+    if (ts) ts.textContent = 'Lehrkraft · soeben';
+  }
+  // Re-show bubbles in case they were dismissed
+  const ki = document.getElementById('bubble-ki');
+  const tk = document.getElementById('bubble-teacher');
+  if (ki) ki.style.display = '';
+  if (tk) tk.style.display = '';
+}
+
+/* === Reaktions-Animator configuration === */
+let animatorSpeed = 'normal';  // 'normal' | 'fast' | 'slow' | 'paused'
+
+function configureAnimator() {
+  const k = state.kathode || KATHODE_OPTIONS[0];  // default Cu
+  // Cathode visual
+  document.getElementById('animator-cathode').setAttribute('fill', k.color);
+  document.getElementById('animator-cathode-label').textContent = k.metal;
+  document.getElementById('animator-electrolyte').textContent = k.solution;
+  document.getElementById('animator-voltmeter').textContent = k.emf + ' V';
+  // Equations
+  document.getElementById('eq-cathode').textContent = k.eqCathode;
+  document.getElementById('eq-total').textContent = k.eqTotal;
+  // Legend
+  document.getElementById('legend-cathode-ion').textContent = k.ion + ' · wird abgeschieden';
+  // Context note
+  const ctx = document.getElementById('animator-context');
+  if (state.kathode) {
+    ctx.innerHTML = ` Aktuell ist <strong style="color:var(--terracotta)">${k.metal}</strong> deine Kathode — die Animation entspricht deiner Wahl.`;
+  } else {
+    ctx.innerHTML = ' Standard-Demo (Zn / Cu). Sobald du eine Kathode wählst, passt sich die Animation an.';
+  }
+  // Apply current speed
+  applyAnimatorSpeed();
+}
+
+function applyAnimatorSpeed() {
+  const wrap = document.getElementById('animator-wrap');
+  if (!wrap) return;
+  wrap.classList.remove('anim-fast', 'anim-slow', 'anim-paused');
+  if (animatorSpeed === 'fast') wrap.classList.add('anim-fast');
+  if (animatorSpeed === 'slow') wrap.classList.add('anim-slow');
+  if (animatorSpeed === 'paused') wrap.classList.add('anim-paused');
+  const pill = document.getElementById('speed-pill');
+  if (pill) {
+    const labels = { normal: '1× normal', fast: '2× schnell', slow: '0.5× langsam', paused: '❚❚ pausiert' };
+    pill.textContent = labels[animatorSpeed];
+  }
+}
+
+function toggleSpeed() {
+  const order = ['normal', 'fast', 'slow', 'paused'];
+  const i = order.indexOf(animatorSpeed);
+  animatorSpeed = order[(i + 1) % order.length];
+  applyAnimatorSpeed();
+}
+function closeAll() {
+  document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('active'));
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+function showToast(text) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ============================================ */
+/* KATHODE SELECTION                            */
+/* ============================================ */
+function buildKathodeOptions() {
+  const list = document.getElementById('kathode-options');
+  list.innerHTML = '';
+  state.pendingKathode = null;
+  document.getElementById('kathode-confirm').disabled = true;
+  KATHODE_OPTIONS.forEach(opt => {
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.dataset.id = opt.id;
+    card.innerHTML = `
+      <div class="opt-title">${opt.label} (${opt.metal} / ${opt.solution})</div>
+      <div class="opt-meta">${opt.meta} · zu erwartende EMK: <strong style="color:var(--terracotta)">${opt.emf} V</strong></div>
+      <div class="opt-desc">${opt.desc}</div>
+    `;
+    card.onclick = () => {
+      document.querySelectorAll('#kathode-options .option-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.pendingKathode = opt;
+      document.getElementById('kathode-confirm').disabled = false;
+    };
+    list.appendChild(card);
+  });
+}
+
+function confirmKathode() {
+  if (!state.pendingKathode) return;
+  state.kathode = state.pendingKathode;
+  closeAll();
+  applyKathodeToCell();
+  updateBubbles();
+  consumeAction();
+  showToast('Kathode gewählt — die Zelle ist vollständig.');
+}
+
+function applyKathodeToCell() {
+  const k = state.kathode;
+  const svg = document.getElementById('cell-svg');
+  svg.classList.remove('placeholder-mode');
+  svg.classList.add('complete-mode', 'pulse-once');
+  setTimeout(() => svg.classList.remove('pulse-once'), 1500);
+
+  document.getElementById('right-electrode-label').textContent = k.metal;
+  document.getElementById('right-electrode-label').setAttribute('fill', '#2F2622');
+  document.getElementById('right-electrolyte-label').textContent = k.solution;
+  document.getElementById('voltmeter-text').textContent = k.emf + ' V';
+  document.getElementById('voltmeter-text').setAttribute('fill', '#B85042');
+  document.getElementById('voltmeter-text').setAttribute('font-weight', 'bold');
+  // Hide the "Kathode wählen" hint
+  const hint = document.getElementById('choose-hint');
+  if (hint) hint.style.display = 'none';
+
+  // Update right beaker fill
+  document.querySelector('.right-beaker').setAttribute('fill', '#E7E8D1');
+  document.querySelector('.right-electrode').setAttribute('fill', '#999');
+  document.querySelector('.right-electrode').setAttribute('stroke', '#5A4A40');
+
+  // Update params
+  document.getElementById('param-kathode').textContent = `${k.metal} / ${k.solution} (1 mol/L)`;
+  document.getElementById('param-kathode').classList.remove('unset');
+  document.getElementById('param-emk').textContent = k.emf + ' V (Standard)';
+  document.getElementById('param-emk').classList.remove('unset');
+
+  // Progress bar
+  document.getElementById('progress-fill').style.width = '75%';
+  document.getElementById('progress-pct').textContent = '75 %';
+  document.getElementById('progress-label').textContent = 'Zelle aufgebaut';
+  document.getElementById('step-label').textContent = 'Schritt 3 von 4';
+}
+
+/* ============================================ */
+/* CHAT                                         */
+/* ============================================ */
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  appendMsg('student', 'du', text);
+  consumeAction();
+
+  // Typing indicator
+  const chat = document.getElementById('chat');
+  const t = document.createElement('div');
+  t.className = 'msg ai';
+  t.id = 'typing-indicator';
+  t.innerHTML = '<div class="who">Frau Frage</div><div class="typing"><span></span><span></span><span></span></div>';
+  chat.appendChild(t);
+  chat.scrollTop = chat.scrollHeight;
+
+  setTimeout(() => {
+    document.getElementById('typing-indicator')?.remove();
+    appendMsg('ai', 'Frau Frage', generateSocraticResponse(text));
+  }, 1100 + Math.random() * 500);
+}
+
+function appendMsg(role, who, text) {
+  const chat = document.getElementById('chat');
+  const m = document.createElement('div');
+  m.className = 'msg ' + role;
+  m.innerHTML = `<div class="who">${who}</div><p></p>`;
+  m.querySelector('p').textContent = text;
+  chat.appendChild(m);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function generateSocraticResponse(input) {
+  const t = input.toLowerCase();
+  if (/elektron|potential|edler|edel/.test(t))
+    return 'Genau in die Richtung. Und was bestimmt eigentlich, wie gerne ein Metall seine Elektronen abgibt? Probier es in eigenen Worten.';
+  if (/kupfer|silber|cu|ag/.test(t))
+    return 'Spannend, dass du dieses Metall ansprichst. Warum eignet es sich aus deiner Sicht eher als Kathode — und nicht als Anode?';
+  if (/zink|zn|anode/.test(t))
+    return 'Zink ist hier die Anode, ja. Frage zurück: was würde mit der Zellspannung passieren, wenn du Zink durch ein noch unedleres Metall ersetzen würdest?';
+  if (/spannung|emk|volt/.test(t))
+    return 'Was glaubst du, woraus sich diese Spannung quantitativ zusammensetzt? Womit könntest du sie aus den beiden Halbzellen herleiten?';
+  if (/weiß nicht|keine ahnung|unsicher/.test(t))
+    return 'Das ist ein guter Ausgangspunkt. Schau auf deinen Aufbau: was siehst du auf der einen Seite, was auf der anderen — und was unterscheidet die beiden?';
+  if (t.length < 6)
+    return 'Mach das bitte etwas konkreter — was genau meinst du? Ein Satz mit „weil …" hilft mir, dich zu verstehen.';
+  return 'Hmm, denk noch eine Stufe weiter. Was passiert konkret an der Grenzfläche zwischen Metall und Lösung — auf Teilchenebene?';
+}
+
+/* ============================================ */
+/* REFLECTION                                   */
+/* ============================================ */
+function consumeAction() {
+  if (state.reflectionDone) return;
+  state.actionsUntilReflection = Math.max(0, state.actionsUntilReflection - 1);
+  updateReflectionBar();
+}
+
+function updateReflectionBar() {
+  const bar = document.getElementById('reflection-bar');
+  const text = document.getElementById('refl-text');
+  const sub = document.getElementById('refl-sub');
+  if (state.reflectionDone) {
+    bar.classList.remove('ready');
+    text.textContent = 'Reflexion abgeschlossen ✓';
+    sub.textContent = 'Mentor-Modus freigeschaltet.';
+  } else if (state.actionsUntilReflection === 0) {
+    bar.classList.add('ready');
+    text.textContent = 'Reflexion jetzt fällig';
+    sub.textContent = 'Klick hier — schalte ein Werkzeug frei.';
+  } else {
+    bar.classList.remove('ready');
+    text.textContent = `Reflexion in ${state.actionsUntilReflection} Aktion${state.actionsUntilReflection===1?'':'en'}`;
+    sub.textContent = 'Schalte ein neues Werkzeug frei.';
+  }
+}
+
+function openReflection() {
+  if (state.reflectionDone) {
+    showToast('Reflexion ist abgeschlossen.');
+    return;
+  }
+  const ready = state.actionsUntilReflection === 0;
+  const body = document.getElementById('reflection-body');
+  if (ready) {
+    body.innerHTML = `
+      <p style="font-style:italic; color: var(--ink-soft);">Beantworte beide Fragen, um den Mentor-Modus freizuschalten:</p>
+      <label>1 · Welche Frage von Frau Frage hat dich am meisten ins Stocken gebracht — und warum?</label>
+      <textarea id="refl-q1" placeholder="Schreib in eigenen Worten …"></textarea>
+      <label>2 · Was würdest du als Nächstes ausprobieren wollen, wenn du ein neues Werkzeug freischalten könntest?</label>
+      <textarea id="refl-q2" placeholder="Schreib in eigenen Worten …"></textarea>
+      <div class="info-callout">Mit deiner Reflexion schaltest du das nächste Werkzeug frei — und entscheidest mit, in welche Richtung dein Lernen weitergeht.</div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="submitReflection()">Reflexion abgeben</button>
+        <button class="btn btn-secondary" onclick="closeAll()">Später</button>
+      </div>
+    `;
+  } else {
+    body.innerHTML = `
+      <p style="font-style:italic; color: var(--ink-soft);">Du erreichst diesen Reflexionsmoment in <strong>${state.actionsUntilReflection}</strong> Aktion${state.actionsUntilReflection===1?'':'en'}.</p>
+      <p><strong>1.</strong> Welche Frage von Frau Frage hat dich am meisten ins Stocken gebracht — und warum?</p>
+      <p><strong>2.</strong> Was würdest du als Nächstes ausprobieren wollen, wenn du ein neues Werkzeug freischalten könntest?</p>
+      <textarea disabled>Du hast diesen Reflexionsmoment noch nicht erreicht.</textarea>
+      <div class="info-callout">Mit deiner Reflexion schaltest du das nächste Werkzeug frei — und entscheidest mit, in welche Richtung dein Lernen weitergeht.</div>
+      <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Verstanden</button></div>
+    `;
+  }
+  document.getElementById('modal-reflection').classList.add('active');
+}
+
+function submitReflection() {
+  const q1 = document.getElementById('refl-q1').value.trim();
+  const q2 = document.getElementById('refl-q2').value.trim();
+  if (q1.length < 5 || q2.length < 5) {
+    showToast('Beide Antworten brauchen mindestens einen Satz.');
+    return;
+  }
+  state.reflectionDone = true;
+  closeAll();
+  setTimeout(() => unlockMentor(), 200);
+}
+
+function unlockMentor() {
+  state.mentorUnlocked = true;
+  // Animate the tool moving from locked to unlocked
+  const lockedTools = document.getElementById('locked-tools');
+  const unlockedTools = document.getElementById('unlocked-tools');
+  const mentor = document.getElementById('tool-mentor');
+
+  mentor.classList.add('unlock-anim');
+
+  setTimeout(() => {
+    mentor.classList.remove('locked', 'unlock-anim');
+    const lockBadge = mentor.querySelector('.lock-badge');
+    if (lockBadge) lockBadge.remove();
+    unlockedTools.appendChild(mentor);
+    document.getElementById('tools-count').textContent = '4 / 7 frei';
+    updateReflectionBar();
+    showToast('Mentor-Modus freigeschaltet!');
+  }, 700);
+
+  // Allow submission once we reach step 4 — for the demo, mark as ready
+  setTimeout(() => {
+    const sb = document.getElementById('submit-btn');
+    sb.classList.add('ready');
+    sb.textContent = 'Lernprodukt abgeben';
+    sb.style.cursor = 'pointer';
+    sb.onclick = () => showToast('Abgegeben — Frau K. erhält dein Lernprodukt mit Lernweg.');
+  }, 1400);
+}
+
+function updateMentorModal() {
+  const header = document.getElementById('tool-mentor-header');
+  const body = document.getElementById('tool-mentor-body');
+  if (state.mentorUnlocked) {
+    header.firstChild.nodeValue = 'Mentor-Modus — frei';
+    body.innerHTML = `
+      <p>Du hast den <strong>Mentor-Modus</strong> freigeschaltet. Die KI antwortet jetzt ausführlicher, gibt Hinweise und Beispiele.</p>
+      <div class="info-callout">Du kannst jederzeit zwischen Frau Frage (Sokratikerin) und Mentor-Modus wechseln — die Lehrkraft sieht, in welchem Modus du arbeitest.</div>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="closeAll()">Schließen</button></div>
+    `;
+  } else {
+    header.firstChild.nodeValue = 'Mentor-Modus — gesperrt';
+    body.innerHTML = `
+      <p>Im <strong>Mentor-Modus</strong> antwortet die KI ausführlicher und bietet Hinweise und Beispiele an — eine andere Beziehung als zu Frau Frage.</p>
+      <p><strong>Freischaltbedingung:</strong></p>
+      <ul>
+        <li>nächsten Reflexionsmoment abschließen</li>
+        <li>eine zugeloste Aufgabe mit Frau Frage lösen</li>
+      </ul>
+      <div class="info-callout">Damit du nicht einfach zur einfachsten KI wechselst, ist der Mentor-Modus an Reflexion und einen kleinen Zufalls-Test gebunden.</div>
+      <div class="modal-actions"><button class="btn btn-secondary" onclick="closeAll()">Schließen</button></div>
+    `;
+  }
+}
+
+/* ============================================ */
+/* VIEW TOGGLE                                  */
+/* ============================================ */
+function toggleView() {
+  state.view = state.view === 'student' ? 'teacher' : 'student';
+  const studentView = document.getElementById('view-student');
+  const teacherView = document.getElementById('view-teacher');
+  const btn = document.getElementById('view-toggle');
+  const taskPill = document.getElementById('task-pill');
+  const userCtx = document.getElementById('user-context');
+  const eye = document.getElementById('teacher-eye');
+
+  if (state.view === 'teacher') {
+    document.body.classList.add('teacher-view');
+    studentView.classList.remove('active');
+    teacherView.classList.add('active');
+    btn.textContent = '← Zurück zur Schüler-Sicht';
+    taskPill.textContent = 'Klassenübersicht — Galvanische Zelle';
+    userCtx.textContent = 'Frau K. · 11b · Chemie';
+    eye.style.display = 'none';
+    renderClass();
+  } else {
+    document.body.classList.remove('teacher-view');
+    studentView.classList.add('active');
+    teacherView.classList.remove('active');
+    btn.textContent = 'Lehrkraft-Sicht ansehen →';
+    taskPill.textContent = 'Aufgabe: Galvanische Zelle bauen';
+    userCtx.textContent = 'Anna M. · 11b · Chemie';
+    eye.style.display = '';
+  }
+}
+
+const STUDENTS = [
+  { name: 'Anna M.', step: 'Schritt 2 — Elektroden gewählt', persona: 'Frau Frage', tools: 3, progress: 50, you: true },
+  { name: 'Jonas K.', step: 'Schritt 1 — Aufgabenrahmen verstehen', persona: 'Frau Frage', tools: 2, progress: 22 },
+  { name: 'Mira S.', step: 'Schritt 3 — Reaktionsgleichungen', persona: 'Mentor', tools: 5, progress: 70 },
+  { name: 'Tom R.', step: 'Schritt 3 — 3D-Modell aktiv', persona: 'Mentor', tools: 5, progress: 75 },
+  { name: 'Lena B.', step: 'Schritt 4 — Iteration', persona: 'Kritiker', tools: 6, progress: 90 },
+  { name: 'Paul D.', step: 'Schritt 1 — Aufgabenrahmen verstehen', persona: 'Frau Frage', tools: 1, progress: 12, needsBoost: true },
+  { name: 'Sofia W.', step: 'Schritt 2 — Elektroden gewählt', persona: 'Frau Frage', tools: 3, progress: 48 },
+  { name: 'Ben H.', step: 'Schritt 3 — Reaktionsgleichungen', persona: 'Mentor', tools: 4, progress: 62 },
+  { name: 'Emma F.', step: 'Schritt 2 — Skizzen-Pad aktiv', persona: 'Frau Frage', tools: 3, progress: 40 },
+];
+
+function renderClass() {
+  const grid = document.getElementById('class-grid');
+  grid.innerHTML = '';
+  STUDENTS.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = 'student-card' + (s.you ? ' highlighted' : '');
+    const tools = '<div class="sc-tools">' +
+      Array.from({length:7}, (_,i) =>
+        `<div class="sc-tool ${i < s.tools ? 'unlocked' : 'locked'}">${i < s.tools ? '✓' : '·'}</div>`
+      ).join('') +
+      '</div>';
+    const boost = state.boosts[s.name];
+    const boostBtn = s.you ? '' :
+      `<button class="boost-btn ${boost ? 'given' : ''}" onclick="giveBoost('${s.name}', this)">${boost ? '✓ Boost vergeben' : (s.needsBoost ? '+ Boost geben (empfohlen)' : '+ Boost geben')}</button>`;
+    card.innerHTML = `
+      ${s.you ? '<span class="anim-tag">DEIN BLICK</span>' : ''}
+      <div class="sc-name">${s.name}</div>
+      <div class="sc-step">${s.step}</div>
+      <div class="sc-progress"><div style="width:${s.progress}%"></div></div>
+      <div class="sc-meta">
+        <span class="k">Persona</span><span class="v">${s.persona}</span>
+        <span class="k">Werkzeuge</span><span class="v">${s.tools} / 7</span>
+      </div>
+      ${tools}
+      ${boostBtn}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function giveBoost(name, btn) {
+  if (state.boosts[name]) return;
+  state.boosts[name] = true;
+  btn.textContent = '✓ Boost vergeben';
+  btn.classList.add('given');
+  showToast(`Boost an ${name} — ein Werkzeug freigeschaltet.`);
+}
+
+/* Initial render */
+updateReflectionBar();
+</script>
+</body>
+</html>
